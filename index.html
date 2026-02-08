@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RegretGuard AI | Decision Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; color: #2d3436; }
+        .hero-section { background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: white; padding: 60px 0; border-radius: 0 0 40px 40px; }
+        .card { border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .slider-label { font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; display: block; }
+        .result-card { transition: all 0.3s ease; }
+        .probability-badge { font-size: 2.5rem; font-weight: 700; }
+        .feature-box { background: #f1f2f6; border-radius: 12px; padding: 15px; text-align: center; }
+        .feature-val { font-size: 1.2rem; font-weight: 700; color: #6c5ce7; }
+    </style>
+</head>
+<body>
+
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold">RegretGuard AI</h1>
+        <p class="lead">Predicting Decision Regret through Behavioral Micro-Signals</p>
+    </div>
+</div>
+
+<div class="container mt-n5" style="margin-top: -30px;">
+    <div class="row g-4">
+        <!-- Input Section -->
+        <div class="col-lg-5">
+            <div class="card p-4">
+                <h4 class="mb-4 fw-bold">Behavioral Simulator</h4>
+                
+                <div class="mb-4">
+                    <label class="slider-label">Decision Time: <span id="v_time">900</span>s</label>
+                    <input type="range" class="form-range" id="decision_time_sec" min="20" max="1800" value="900">
+                </div>
+
+                <div class="mb-4">
+                    <label class="slider-label">Course Switches: <span id="v_switch">2</span></label>
+                    <input type="range" class="form-range" id="course_switch_count" min="0" max="10" value="2">
+                </div>
+
+                <div class="mb-4">
+                    <label class="slider-label">Review Scroll Depth: <span id="v_scroll">50</span>%</label>
+                    <input type="range" class="form-range" id="review_scroll_percent" min="0" max="100" value="50">
+                </div>
+
+                <div class="mb-4">
+                    <label class="slider-label">Hesitation (Hover Time): <span id="v_hover">10</span>s</label>
+                    <input type="range" class="form-range" id="hover_time_sec" min="1" max="30" value="10">
+                </div>
+
+                <div class="mb-4">
+                    <label class="slider-label">User's Past Regret Rate: <span id="v_past">0.2</span></label>
+                    <input type="range" class="form-range" id="past_regret_rate" min="0" max="1" step="0.1" value="0.2">
+                </div>
+
+                <div class="mb-4">
+                    <label class="slider-label">Time of Day</label>
+                    <select class="form-select" id="time_of_day">
+                        <option value="0">Morning</option>
+                        <option value="1" selected>Afternoon</option>
+                        <option value="2">Night</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary w-100 py-3 fw-bold" onclick="getPrediction()">Run AI Inference</button>
+            </div>
+        </div>
+
+        <!-- Output Section -->
+        <div class="col-lg-7">
+            <div id="result_area" class="card p-4 h-100 text-center" style="display: none;">
+                <h4 class="mb-3 fw-bold">Prediction Analysis</h4>
+                <div id="res_badge_container" class="mb-4">
+                    <span id="res_probability" class="probability-badge">0%</span>
+                    <p class="text-muted fw-bold">REGRET PROBABILITY</p>
+                </div>
+
+                <div id="res_alert" class="alert py-3 mb-4" role="alert">
+                    <h5 id="res_level" class="fw-bold mb-1">LOW RISK</h5>
+                    <p id="res_message" class="mb-0 small"></p>
+                </div>
+
+                <div class="row g-3 mb-4 text-start">
+                    <div class="col-6">
+                        <div class="feature-box">
+                            <small class="text-muted d-block">Confidence Score</small>
+                            <span id="res_conf" class="feature-val">0.0</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="feature-box">
+                            <small class="text-muted d-block">Confusion Index</small>
+                            <span id="res_confusion" class="feature-val">0.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-light p-4 rounded-4 text-start">
+                    <h6 class="fw-bold text-uppercase small text-primary">Intervention Strategy</h6>
+                    <p id="res_action" class="mb-0 fw-semibold"></p>
+                </div>
+            </div>
+
+            <!-- Welcome Placeholder -->
+            <div id="welcome_area" class="card p-5 h-100 d-flex flex-column justify-content-center align-items-center text-center">
+                <div class="mb-4">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2103/2103633.png" width="120" style="opacity: 0.2;">
+                </div>
+                <h3>Ready for Simulation</h3>
+                <p class="text-muted">Adjust the behavior sliders on the left and click 'Run AI Inference' to see the research-grade model in action.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center mt-5 pb-5 text-muted">
+        <small>&copy; 2026 RegretGuard AI - Research Project & Patent Portfolio</small>
+    </footer>
+</div>
+
+<script>
+    // Slider value sync
+    const inputs = ['decision_time_sec', 'course_switch_count', 'review_scroll_percent', 'hover_time_sec', 'past_regret_rate'];
+    const labels = ['v_time', 'v_switch', 'v_scroll', 'v_hover', 'v_past'];
+    
+    inputs.forEach((id, idx) => {
+        const el = document.getElementById(id);
+        el.oninput = () => document.getElementById(labels[idx]).innerText = el.value;
+    });
+
+    async function getPrediction() {
+        const data = {
+            decision_time_sec: parseInt(document.getElementById('decision_time_sec').value),
+            course_switch_count: parseInt(document.getElementById('course_switch_count').value),
+            review_scroll_percent: parseInt(document.getElementById('review_scroll_percent').value),
+            hover_time_sec: parseInt(document.getElementById('hover_time_sec').value),
+            past_regret_rate: parseFloat(document.getElementById('past_regret_rate').value),
+            time_of_day: parseInt(document.getElementById('time_of_day').value)
+        };
+
+        const response = await fetch('/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        // UI Updates
+        document.getElementById('welcome_area').style.display = 'none';
+        document.getElementById('result_area').style.display = 'block';
+        
+        const probEl = document.getElementById('res_probability');
+        probEl.innerText = result.probability + '%';
+        probEl.style.color = `var(--bs-${result.color})`;
+
+        const alertEl = document.getElementById('res_alert');
+        alertEl.className = `alert alert-${result.color} py-3 mb-4`;
+        
+        document.getElementById('res_level').innerText = result.level + ' RISK';
+        document.getElementById('res_message').innerText = result.message;
+        document.getElementById('res_action').innerText = result.action;
+        document.getElementById('res_conf').innerText = result.features.confidence;
+        document.getElementById('res_confusion').innerText = result.features.confusion;
+    }
+</script>
+
+</body>
+</html>
